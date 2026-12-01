@@ -88,6 +88,9 @@ button{cursor:pointer;border:0;background:none}
 #addCat{width:100%;min-height:52px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);font-weight:600;margin:4px 0 16px}
 #addCat:hover{border-color:var(--hv);color:var(--ink)}
 .note{color:var(--mute);font-size:14px;margin:0 0 40px}
+.welcome{margin-top:16px;background:var(--card);border:2px solid var(--hv);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.welcome p{margin:0}
+.welcome .ic{margin-inline-start:auto}
 #start{padding:28px 0 40px}
 .choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .choice{text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:6px}
@@ -158,6 +161,8 @@ button:disabled{opacity:.4;cursor:default}
     </div>
   </section>
   <section id="app" hidden>
+    <div id="welcome" class="welcome" hidden><p><b>זו הרשימה המוכנה.</b> אפשר לסמן ולערוך אותה כמו שהיא, והיא תישמר אצלך. אפשר גם:</p>
+      <div class="row"><button class="sec" id="wPick">לבחור רק חלק ממנה</button><button class="sec" id="wEmpty">להתחיל רשימה ריקה</button><button class="ic" id="wX" aria-label="סגור">✕</button></div></div>
     <div id="tabs" class="tabs" hidden></div>
     <details id="legend" class="legend" open><summary>מקרא</summary><div id="legendBody"></div></details>
     <p id="tabHint" class="hint" style="margin:12px 0 0" hidden></p>
@@ -465,7 +470,15 @@ $('btnMore').onclick=()=>openSheet('עוד',`<div class="menu">
  b.querySelector('#mReset').onclick=()=>confirmSheet('התחלה מחדש','הרשימה הנוכחית תימחק ותחזור למסך הבחירה, עם הרשימה המוכנה המעודכנת.','מחיקה והתחלה מחדש',()=>{const old=S;S=null;save();toast('הרשימה נמחקה',()=>{S=old;commit()})});
 });
 
+// כניסה ראשונה: ישר לרשימה המוכנה, בלי לשמור עד שמשנים משהו
+let firstRun=false;
+if(!S&&!location.hash.startsWith('#L=')){S=fromTpl();firstRun=true}
+const hideW=()=>{firstRun=false;$('welcome').hidden=true};
+$('wX').onclick=hideW;
+$('wPick').onclick=()=>{hideW();$('usePick').onclick()};
+$('wEmpty').onclick=()=>{hideW();S=empty();filter='all';view='all';commit()};
 render();
+$('welcome').hidden=!firstRun;
 }
 </script>
 </body>
