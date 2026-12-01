@@ -164,7 +164,7 @@ button:disabled{opacity:.4;cursor:default}
     <div id="filters"></div>
     <div id="cats"></div>
     <button id="addCat">+ קטגוריה חדשה</button>
-    <p class="note">לוחצים על שם פריט כדי לסמן אותו בכל הסימונים, לשנות כמות או למחוק. כמות 0 היא כמה שיש. הרשימה נשמרת בדפדפן של המכשיר הזה, ולמעבר למכשיר אחר יש ייצוא תחת עוד.</p>
+    <p class="note">לוחצים על שם פריט כדי לסמן אותו בכל הסימונים, לשנות כמות או למחוק. כמות 0 היא כמה שיש. הרשימה נשמרת לבד בדפדפן של המכשיר הזה. כדי לא לאבד אותה, שומרים קישור אישי: עוד, ואז שמירת הרשימה בקישור אישי.</p>
   </section>
 </main>
 
@@ -186,7 +186,7 @@ const $=id=>document.getElementById(id);
 const DEFAULT_MARKS=()=>[
  {id:'h',label:'הבאתי',desc:'ארוז בתיק',sym:'✓',color:'#2f7d32',done:true,quick:true,tab:false,clears:['b','m','x']},
  {id:'w',label:'איתי',desc:'בתיק הקטן או עליי בדרך',sym:'●',color:'#a8430a',done:true,quick:true,tab:true,clears:['b','m','x']},
- {id:'b',label:'לקנות',desc:'צריך לקנות לפני',sym:'$',color:'#e8900c',done:false,quick:false,tab:false,clears:[]},
+ {id:'b',label:'לקנות',desc:'צריך לקנות לפני',sym:'$',color:'#e8900c',done:false,quick:true,tab:false,clears:[]},
  {id:'m',label:'אולי',desc:'עוד לא החלטתי',sym:'~',color:'#1f6fb2',done:false,quick:false,tab:false,clears:[]},
  {id:'x',label:'לא לוקח',desc:'לא צריך הפעם',sym:'✗',color:'#b3261e',done:false,quick:false,tab:false,clears:['h','w','b','m']}
 ];
@@ -207,19 +207,36 @@ function norm(o){
  let src=Array.isArray(o.marks)&&o.marks.length?o.marks:DEFAULT_MARKS();
  if(!(o.v>=2)&&src.some(m=>m.id==='w'&&m.label==='איתי')){ // מעבר מגרסה קודמת: בלי הסגול, צבעי כתום חדשים, לשונית איתי
   src=src.filter(m=>!(m.id==='p'&&m.label==='מהבית')).map(m=>m.id==='w'?{...m,color:'#a8430a',tab:true}:m.id==='b'?{...m,color:'#e8900c'}:m);}
+ if(!(o.v>=3))src=src.map(m=>m.id==='b'&&m.label==='לקנות'?{...m,quick:true}:m); // גרסה 3: לקנות ככפתור מהיר
  const marks=src.map(m=>({id:String(m.id||uid()),label:String(m.label??'סימון'),desc:String(m.desc??(DEFAULT_MARKS().find(d=>d.id===m.id&&d.label===m.label)?.desc||'')),sym:SYMS.includes(m.sym)?m.sym:'●',color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:COLORS[0],done:!!m.done,quick:m.quick===undefined?!!m.done:!!m.quick,tab:!!m.tab,clears:Array.isArray(m.clears)?m.clears.map(String):[]}));
  const ids=marks.map(m=>m.id);marks.forEach(m=>m.clears=m.clears.filter(k=>k!==m.id&&ids.includes(k)));
- return{v:2,name:String(o.name||'רשימת ציוד למילואים'),marks,cats:o.cats.map(c=>({id:String(c.id||uid()),name:String(c.name||'קטגוריה'),open:c.open!==false,
+ return{v:3,name:String(o.name||'רשימת ציוד למילואים'),marks,cats:o.cats.map(c=>({id:String(c.id||uid()),name:String(c.name||'קטגוריה'),open:c.open!==false,
   items:(Array.isArray(c.items)?c.items:[]).map(i=>({id:String(i.id||uid()),name:String(i.name||''),qty:qn(i.qty),note:String(i.note||''),
   m:(i.m&&typeof i.m==='object')?Object.fromEntries(Object.keys(i.m).filter(k=>i.m[k]&&ids.includes(k)).map(k=>[k,true])):{}}))}))};
 }
+let BASE=null;
 function fromTpl(){
+ if(BASE)try{return norm(JSON.parse(JSON.stringify(BASE)))}catch(e){}
  try{const j=JSON.parse($('tpl').textContent);if(j&&Array.isArray(j.cats))return norm(j)}catch(e){}
  return norm({marks:DEFAULT_MARKS(),cats:TEMPLATE.map(([n,its])=>({name:n,items:its.map(([name,qty])=>({name,qty}))}))});
 }
 const empty=()=>norm({marks:DEFAULT_MARKS(),cats:[{name:'טקסטיל',items:[]}]});
 try{const t=localStorage.getItem(KEY);if(t)S=norm(JSON.parse(t))}catch(e){S=null}
-let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}},150)}
+let st,asked=false;function save(){clearTimeout(st);st=setTimeout(()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}
+ if(!asked&&S){asked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}},150)}
+const ADMIN=location.hash==='#admin';
+const IN_CLAUDE=/claude|anthropic/.test(location.hostname);
+// קישור אישי: הרשימה מקודדת בכתובת, דחוסה
+const b64u=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function compact(o){return{v:o.v,name:o.name,marks:o.marks,cats:o.cats.map(c=>({name:c.name,open:c.open,items:c.items.map(i=>{const r={name:i.name,qty:i.qty,m:i.m};if(i.note)r.note=i.note;return r})}))}}
+async function packL(o){const raw=new TextEncoder().encode(JSON.stringify(compact(o)));
+ if(typeof CompressionStream==='undefined')return 'j'+b64u(raw);
+ const z=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(new Uint8Array(z))}
+async function unpackL(t){const raw=ub64(t.slice(1));
+ if(t[0]==='j')return JSON.parse(new TextDecoder().decode(raw));
+ return JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+const myLink=async()=>location.origin+location.pathname+'#L='+await packL(S);
 function commit(){save();render()}
 const isDone=i=>S.marks.some(m=>m.done&&i.m[m.id]);
 const mById=id=>S.marks.find(m=>m.id===id);
@@ -284,7 +301,16 @@ function confirmSheet(title,text,label,fn){openSheet(title,`<p class="hint">${es
 
 $('useTpl').onclick=()=>{S=fromTpl();filter='all';commit()};
 $('useEmpty').onclick=()=>{S=empty();filter='all';commit()};
-{const t=fromTpl(),n=t.cats.reduce((a,c)=>a+c.items.length,0);$('tplInfo').textContent=`${n} פריטים ב־${t.cats.length} קטגוריות, עורכים לפי הצורך`}
+function tplInfo(){const t=fromTpl(),n=t.cats.reduce((a,c)=>a+c.items.length,0);$('tplInfo').textContent=`${n} פריטים ב־${t.cats.length} קטגוריות, עורכים לפי הצורך`}
+tplInfo();
+fetch('base.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.cats)){BASE=j;tplInfo()}}).catch(()=>{});
+if(location.hash.startsWith('#L=')){
+ const t=location.hash.slice(3);try{history.replaceState(null,'',location.pathname)}catch(e){}
+ unpackL(t).then(o=>{const nl=norm(o);
+  const go=()=>{const old=S;S=nl;filter='all';view='all';save();render();toast('הרשימה מהקישור נטענה',old?()=>{S=old;commit()}:null)};
+  if(S&&S.cats.some(c=>c.items.length)&&JSON.stringify(compact(S))!==JSON.stringify(compact(nl)))confirmSheet('לטעון את הרשימה מהקישור?','היא תחליף את הרשימה שכבר שמורה במכשיר הזה.','טעינה',go);else go();
+ }).catch(()=>toast('הקישור לא תקין או שנקטע'));
+}
 $('usePick').onclick=()=>{
  const t=fromTpl();
  openSheet('בוחרים מה להכניס',`<p class="hint">מורידים את הסימון ממה שלא צריך. לחיצה על שם קטגוריה מסמנת או מורידה את כולה. אפשר להוסיף פריטים משלך אחר כך.</p>
@@ -391,15 +417,20 @@ function asText(){return S.name+'\n'+S.cats.map(c=>'\n*'+c.name+'*\n'+c.items.ma
 function pubSheet(){
  openSheet('הרשימה שלי לחברים',`<p class="hint">הרשימה שלך תהפוך לרשימה המוכנה שכל מי שנכנס לקישור מקבל: הקטגוריות, הפריטים, הכמויות, ההערות וההגדרות של הסימונים. מה שסימנת על הפריטים לא עובר, וכל אחד מתחיל נקי, חוץ מסימונים שתבחר להשאיר כהמלצה:</p>
  <div class="col" style="margin-bottom:14px">${S.marks.map(m=>`<label class="rad" style="font-weight:400"><input type="checkbox" data-k="${esc(m.id)}"><span class="lgs" style="--mc:${m.color};width:24px;height:24px">${esc(m.sym)}</span>${esc(m.label)}</label>`).join('')}</div>
- <div class="row"><button class="pri" id="go">פרסום לכולם</button></div><p class="hint" id="pm" style="margin-top:10px"></p>`,b=>{
+ <div class="row"><button class="pri" id="go">${art?'פרסום לכולם':'הורדת קובץ רשימת הבסיס'}</button></div><p class="hint" id="pm" style="margin-top:10px"></p>`,b=>{
   const pm=b.querySelector('#pm');
   b.querySelector('#go').onclick=async e=>{
    e.currentTarget.disabled=true;pm.textContent='מפרסם…';
    try{
     const keep=[...b.querySelectorAll('input[data-k]:checked')].map(x=>x.dataset.k);
+    const t=JSON.parse(JSON.stringify(S));t.cats.forEach(c=>{c.open=true;c.items.forEach(i=>{i.m=Object.fromEntries(Object.keys(i.m).filter(k=>keep.includes(k)).map(k=>[k,true]))})});
+    if(!art){
+     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(t,null,1)],{type:'application/json'}));a.download='base.json';document.body.appendChild(a);a.click();a.remove();
+     pm.innerHTML='הקובץ base.json ירד למכשיר. עכשיו נכנסים למאגר miluim ב־GitHub, לוחצים Add file ואז Upload files, בוחרים את הקובץ ולוחצים Commit changes. תוך דקה או שתיים כל מי שבוחר ברשימה המוכנה יקבל את הגרסה החדשה.';
+     b.querySelector('#go').disabled=false;return;
+    }
     const r=await fetch('index.html',{cache:'no-store'});if(!r.ok)throw new Error('fetch');
     const src=await r.text();if(!src.includes('id="tpl"'))throw new Error('fetch');
-    const t=JSON.parse(JSON.stringify(S));t.cats.forEach(c=>{c.open=true;c.items.forEach(i=>{i.m=Object.fromEntries(Object.keys(i.m).filter(k=>keep.includes(k)).map(k=>[k,true]))})});
     const json=JSON.stringify(t).replace(/</g,'\\u003c');
     await art.publish(src.replace(/(<script type="application\/json" id="tpl">)[\s\S]*?(<\/script>)/,(_,a,z)=>a+json+z));
     pm.textContent='פורסם. מעכשיו מי שנכנס לקישור מקבל את הרשימה הזאת.';
@@ -410,13 +441,23 @@ function pubSheet(){
   };
  });
 }
+function linkSheet(){
+ openSheet('קישור אישי לרשימה',`<p class="hint">הרשימה נשמרת לבד בדפדפן של המכשיר הזה. כדי לא לאבד אותה, ולפתוח אותה גם במכשיר אחר, שומרים קישור אישי: למשל שולחים אותו לעצמך בוואטסאפ. פתיחה של הקישור טוענת את הרשימה בדיוק כמו שהיא עכשיו, כולל הסימונים. אחרי שינויים כדאי לשמור קישור חדש.</p>
+ <textarea id="lk" readonly></textarea><div class="row" style="margin-top:10px">${navigator.share?'<button class="pri" id="sh">שליחה</button>':''}<button class="${navigator.share?'sec':'pri'}" id="cp">העתקת הקישור</button></div><p class="hint" id="lm" style="margin-top:8px"></p>`,async b=>{
+  const lk=b.querySelector('#lk');lk.value='רגע…';const url=await myLink();lk.value=url;
+  b.querySelector('#cp').onclick=e=>copyFrom(lk,e.currentTarget);
+  const sh=b.querySelector('#sh');if(sh)sh.onclick=()=>navigator.share({title:S.name,url}).catch(()=>{});
+ });
+}
 $('btnMore').onclick=()=>openSheet('עוד',`<div class="menu">
- ${art?'<button id="mPub">הרשימה שלי תהיה הרשימה המוכנה לחברים</button>':''}
+ ${art||ADMIN?'<button id="mPub">הרשימה שלי תהיה הרשימה המוכנה לחברים</button>':''}
+ ${IN_CLAUDE?'':'<button id="mLink">שמירת הרשימה בקישור אישי</button>'}
  <button id="mText">העתקה כטקסט, לוואטסאפ</button>
  <button id="mExp">ייצוא וייבוא בין מכשירים</button>
  <button id="mClear">ניקוי כל הסימונים, לפני מילואים הבאים</button>
  <button id="mReset">התחלה מחדש</button></div>`,b=>{
  const mp=b.querySelector('#mPub');if(mp)mp.onclick=pubSheet;
+ const ml=b.querySelector('#mLink');if(ml)ml.onclick=linkSheet;
  b.querySelector('#mText').onclick=()=>openSheet('הרשימה כטקסט',`<textarea id="ta" readonly style="direction:rtl;font-size:15px;height:260px"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="cp">העתקה</button></div>`,bb=>{const ta=bb.querySelector('#ta');ta.value=asText();bb.querySelector('#cp').onclick=e=>copyFrom(ta,e.currentTarget)});
  b.querySelector('#mExp').onclick=()=>openSheet('ייצוא וייבוא',`<p class="hint">מעתיקים את הקוד ושולחים לעצמך. במכשיר השני מדביקים אותו בתיבה למטה.</p>
   <textarea id="ex" readonly></textarea><div class="row" style="margin:8px 0 18px"><button class="pri" id="cp">העתקת הקוד</button></div>
