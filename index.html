@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רשימת ציוד למילואים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, a soldier's checklist on a phone at 23:00 before call-up
+   IDEA: a stenciled kit-bag tag — olive canvas band, sand paper, hi-vis orange accents
+   PICTURE: the working list itself, with the big packed counter in the olive band
+   COLOUR and TYPE: olive #3d4a1e, sand #efe8d6, hi-vis orange #ff6a13; Secular One + Assistant
+   LAYOUT: one column up to 760px; band, filters, category cards, add rows */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe8d6,#14170f);--card:light-dark(#fffdf7,#1f2418);--ink:light-dark(#1d2210,#ece6d3);
+--mute:light-dark(#6b6a58,#a9a68f);--line:light-dark(#ddd3bb,#343b28);--olive:light-dark(#3d4a1e,#2a3315);
+--hv:#ff6a13;--hvink:#2a1300;--field:light-dark(#f7f2e4,#181c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--hv);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+.band{background:var(--olive);color:#f3eed9;padding:22px 0 20px}
+.band .wrap{display:grid;gap:14px}
+#startTitle{margin:0;font:34px/1.1 'Secular One',sans-serif;color:#fff}
+#listName{background:transparent;border:0;border-bottom:2px dashed #ffffff40;color:#fff;font:32px/1.1 'Secular One',sans-serif;width:100%;padding:2px 0}
+.prog{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.big{font:clamp(44px,12vw,64px)/1 'Secular One',sans-serif;color:var(--hv);direction:ltr;unicode-bidi:isolate}
+.prog p{margin:0 0 6px;font-size:16px;color:#d9d4bc}
+.track{height:12px;background:#ffffff22;border-radius:6px;overflow:hidden}
+#bar{height:100%;background:var(--hv);width:0;transition:width .35s}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tb{min-height:44px;padding:0 16px;border-radius:10px;background:#ffffff1c;color:#fff;font-weight:600}
+.tb:hover{background:#ffffff30}
+.tabs{display:flex;gap:4px;margin-top:16px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tab{flex:1;min-height:46px;border-radius:10px;font-weight:700;color:var(--mute)}
+.tab span{display:inline-block;min-width:26px;padding:0 6px;border-radius:10px;background:var(--field);font-size:14px;margin-inline-start:4px}
+.tab.on{background:var(--olive);color:#fff}.tab.on span{background:#ffffff26}
+.legend{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.legend summary{min-height:46px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style-position:inside}
+.legend[open]{padding-bottom:12px}
+.legend summary::-webkit-details-marker{display:none}
+.legend summary::after{content:'▾';margin-inline-start:auto;color:var(--mute);font-size:20px}
+.legend:not([open]) summary::after{content:'◂'}
+.lg{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:15px}
+.lg b{white-space:nowrap}.lg span:last-child{color:var(--mute)}
+.lgs{width:28px;height:28px;border-radius:7px;background:var(--mc);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.lg2{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.pk{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px}
+.pk .rad{min-height:40px}.pkh{font-size:17px!important}.pki{padding-inline-start:26px}
+.pki small{color:var(--mute);margin-inline-start:auto}
+.stick{position:sticky;bottom:-24px;background:var(--card);padding:12px 0}
+#filters{display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:15px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.cath{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 6px;border-bottom:1px solid var(--line)}
+.cath h2{flex:1;margin:0;font:22px/1.2 'Secular One',sans-serif}
+.tog,.ic{width:44px;height:44px;border-radius:10px;font-size:20px;color:var(--mute);flex:none}
+.tog:hover,.ic:hover{background:var(--field)}
+.cc{font-size:15px;color:var(--mute);direction:ltr;unicode-bidi:isolate;white-space:nowrap;padding:2px 10px;border-radius:12px;background:var(--field)}
+.cc.full{background:#2f7d32;color:#fff}
+.items{list-style:none;margin:0;padding:0}
+.it{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.it.done .nm>span:first-child{color:var(--mute);text-decoration:line-through;text-decoration-color:#2f7d3299}
+.marks{display:flex;gap:5px;flex:none}
+.mk{width:42px;height:42px;border-radius:9px;border:2px solid var(--mc);color:var(--mc);font-size:19px;font-weight:700;display:grid;place-items:center;opacity:.5}
+.mk.on{background:var(--mc);color:#fff;opacity:1}
+.mk:hover{opacity:1}
+.nm{flex:1;text-align:start;padding:6px 4px;min-height:44px;border-radius:8px}
+.nm:hover{background:var(--field)}
+.nm>span{display:block;overflow-wrap:anywhere}
+.nm small{display:block;color:var(--mute);font-size:14px}
+.bds{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:2px}
+.bd{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--mc);border-radius:6px;padding:0 7px;line-height:22px;white-space:nowrap}
+.qty{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:10px}
+.qty button{width:34px;height:40px;font-size:20px;color:var(--mute)}
+.qty b{min-width:30px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qty b.ks{font-size:14px;color:var(--mute)}
+.emptyrow{padding:14px;color:var(--mute);font-size:15px}
+.add{display:flex;gap:6px;padding:10px;background:var(--field)}
+.add input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+.add input[name=n]{flex:1}.add input[name=q]{width:64px;text-align:center}
+.add button,.pri{height:44px;padding:0 18px;border-radius:10px;background:var(--hv);color:var(--hvink);font-weight:700}
+#addCat{width:100%;min-height:52px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);font-weight:600;margin:4px 0 16px}
+#addCat:hover{border-color:var(--hv);color:var(--ink)}
+.note{color:var(--mute);font-size:14px;margin:0 0 40px}
+#start{padding:28px 0 40px}
+.choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.choice{text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:6px}
+.choice:hover{border-color:var(--hv)}
+.choice b{font:24px/1.2 'Secular One',sans-serif}.choice span{color:var(--mute)}
+#sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+[hidden]{display:none!important}
+.sh{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px 24px}
+@media(min-width:600px){#sheet{align-items:center}.sh{border-radius:18px}}
+.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.shh h3{margin:0;font:24px/1.2 'Secular One',sans-serif}
+.col{display:grid;gap:12px}
+.col label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.col input:not([type=checkbox]),.col select,.ml{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;font-size:16px;font-weight:400}
+textarea{width:100%;height:120px;padding:10px;direction:ltr;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sec{height:44px;padding:0 14px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
+.danger{height:44px;padding:0 14px;border-radius:10px;color:#b3261e;border:1px solid #b3261e66}
+.danger.sm{height:38px}
+button:disabled{opacity:.4;cursor:default}
+.menu{display:grid;gap:8px}
+.menu button{text-align:start;min-height:52px;padding:0 14px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-weight:600}
+.hint{color:var(--mute);font-size:15px;margin:0 0 12px}
+.mtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:16px}
+.mt{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 10px;border-radius:12px;border:2px solid var(--mc);font-weight:700;text-align:start}
+.mt .ms{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mc);border:2px solid var(--mc);flex:none}
+.mt.on{background:var(--mc);color:#fff}.mt.on .ms{background:#fff3;color:#fff;border-color:#fff8}
+.mrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:10px}
+.ml{width:100%}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.so{width:40px;height:40px;border-radius:9px;border:2px solid var(--mc);color:var(--mc);font-size:18px;font-weight:700}
+.so.on{background:var(--mc);color:#fff}
+.co{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.co.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
+.cl{min-height:36px;padding:0 10px;border-radius:18px;border:1.5px solid var(--line);font-size:14px}
+.cl.on{background:var(--mc);border-color:var(--mc);color:#fff}
+.sub{font-size:14px;color:var(--mute);font-weight:600}
+.rad{display:flex;align-items:center;gap:8px;font-size:15px}
+.rad input{width:20px;height:20px;accent-color:var(--hv);flex:none}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:10;white-space:nowrap}
+#toast button{color:var(--hv);font-weight:700;min-height:40px;padding:0 10px}
+@media(max-width:420px){.mk{width:38px;height:38px;font-size:17px}.qty button{width:28px}.it{padding:6px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="startTitle">רשימת ציוד למילואים</h1>
+  <input id="listName" aria-label="שם הרשימה" value="רשימת ציוד למילואים" hidden>
+  <div id="progBox" class="prog" hidden>
+    <span class="big" id="count">0/0</span>
+    <p id="countLbl"></p>
+  </div>
+  <div class="track" id="trackBox" hidden><div id="bar"></div></div>
+  <div class="tools" id="toolsBox" hidden>
+    <button class="tb" id="btnMarks">סימונים</button>
+    <button class="tb" id="btnMore">עוד</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <section id="start" hidden>
+    <p class="hint">בוחרים נקודת התחלה. אפשר לשנות הכל אחר כך: להוסיף, למחוק, לשנות כמויות וקטגוריות.</p>
+    <div class="choices">
+      <button class="choice" id="useTpl"><b>הרשימה המוכנה</b><span id="tplInfo">כל הרשימה כמו שהיא, עורכים לפי הצורך</span></button>
+      <button class="choice" id="usePick"><b>בוחרים מתוך הרשימה</b><span>מסמנים רק את מה שצריך מתוך הרשימה המוכנה</span></button>
+      <button class="choice" id="useEmpty"><b>רשימה ריקה</b><span>בונים מאפס, קטגוריה אחרי קטגוריה</span></button>
+    </div>
+  </section>
+  <section id="app" hidden>
+    <div id="tabs" class="tabs" hidden></div>
+    <details id="legend" class="legend" open><summary>מקרא</summary><div id="legendBody"></div></details>
+    <p id="tabHint" class="hint" style="margin:12px 0 0" hidden></p>
+    <div id="filters"></div>
+    <div id="cats"></div>
+    <button id="addCat">+ קטגוריה חדשה</button>
+    <p class="note">לוחצים על שם פריט כדי לסמן אותו בכל הסימונים, לשנות כמות או למחוק. כמות 0 היא כמה שיש. הרשימה נשמרת בדפדפן של המכשיר הזה, ולמעבר למכשיר אחר יש ייצוא תחת עוד.</p>
+  </section>
+</main>
+
+<div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="shh"><h3 id="shT"></h3><button class="ic" id="shX" aria-label="סגור">✕</button></div>
+  <div id="shB"></div>
+</div></div>
+<div id="toast" hidden><span id="toastT"></span><button id="toastU">ביטול</button></div>
+
+<script type="application/json" id="tpl">null</script>
+<script>
+{
+const KEY='miluim-list-v1';
+const SYMS=['✓','●','$','~','✗','?','★','!','▲','♥'];
+const COLORS=['#2f7d32','#a8430a','#e8900c','#1f6fb2','#b3261e','#6b4fa0','#13867f','#c2185b','#5a5a4a'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const DEFAULT_MARKS=()=>[
+ {id:'h',label:'הבאתי',desc:'ארוז בתיק',sym:'✓',color:'#2f7d32',done:true,quick:true,tab:false,clears:['b','m','x']},
+ {id:'w',label:'איתי',desc:'בתיק הקטן או עליי בדרך',sym:'●',color:'#a8430a',done:true,quick:true,tab:true,clears:['b','m','x']},
+ {id:'b',label:'לקנות',desc:'צריך לקנות לפני',sym:'$',color:'#e8900c',done:false,quick:false,tab:false,clears:[]},
+ {id:'m',label:'אולי',desc:'עוד לא החלטתי',sym:'~',color:'#1f6fb2',done:false,quick:false,tab:false,clears:[]},
+ {id:'x',label:'לא לוקח',desc:'לא צריך הפעם',sym:'✗',color:'#b3261e',done:false,quick:false,tab:false,clears:['h','w','b','m']}
+];
+// הרשימה המוכנה. כמות 0 = כמה שיש
+const TEMPLATE=[
+ ['טקסטיל',[['חולצות שחורות',0],['חולצות ב׳',0],['מכנסי ב׳',0],['מכנסי שינה',2],['תחתונים',14],['גרביים',14],['כפכפים',1],['סנדלים',1],['דרייפיט',0],['מכנסי ספורט',1],['נעלי ספורט',1],['גרבי ספורט',3],['פליז',1],['גופייה',1],['צעיף',2],['בגד ים',2],['כפפות',1],['כובע גרב',1]]],
+ ['שינה',[['ציפה למיטה',2],['ציפה לכרית',2],['כרית',1],['שמיכה דקה',1],['שמיכה צבאית',1],['כיסוי עיניים',0],['שק שינה',1]]],
+ ['טואלטיקה',[['מברשת שיניים',1],['משחת שיניים',1],['שמפו',1],['דאודורנט',1],['אטמי אוזניים',1],['פינצטה',1],['קוצץ ציפורניים',1],['סבון',1],['נייר טואלט',1],['מגבונים',1],['כלים חד פעמיים',1],['מגבת',2],['בושם',1]]],
+ ['צבאי',[['תיק ווסט',1],['קסדה',1],['ווסט',1],['כיס שכבה',1],['אולר',1],['פנס',1],['משקפיים',1],['שרוכים',1],['דיסקית',2],['שק זבל',1],['אזיקונים',1],['חוטים',1],['מדי קיץ',1],['ידית',1],['שעון G',1],['שקיות לאביזרים',1],['נעלי חי״ר',1],['נעליים קרביות',1]]],
+ ['לימודים',[['מחשב ומטען',1],['עכבר',1],['אייפד ומטען',1],['מפצל',1],['אוזניות',1],['מטען נייד',1],['מטען לטלפון',1],['איירפודס',1],['מצלמה',1],['JBL',1],['שולחן מתקפל',1],['מסך',1],['מאריך',1],['כבל HDMI',1]]],
+ ['תוספות',[['ספר',1]]]
+];
+
+let S=null,filter='all',view='all';
+const qn=v=>{const n=parseInt(v);return isNaN(n)?1:Math.max(0,n)};
+function norm(o){
+ if(!o||!Array.isArray(o.cats))throw new Error('bad');
+ let src=Array.isArray(o.marks)&&o.marks.length?o.marks:DEFAULT_MARKS();
+ if(!(o.v>=2)&&src.some(m=>m.id==='w'&&m.label==='איתי')){ // מעבר מגרסה קודמת: בלי הסגול, צבעי כתום חדשים, לשונית איתי
+  src=src.filter(m=>!(m.id==='p'&&m.label==='מהבית')).map(m=>m.id==='w'?{...m,color:'#a8430a',tab:true}:m.id==='b'?{...m,color:'#e8900c'}:m);}
+ const marks=src.map(m=>({id:String(m.id||uid()),label:String(m.label??'סימון'),desc:String(m.desc??(DEFAULT_MARKS().find(d=>d.id===m.id&&d.label===m.label)?.desc||'')),sym:SYMS.includes(m.sym)?m.sym:'●',color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:COLORS[0],done:!!m.done,quick:m.quick===undefined?!!m.done:!!m.quick,tab:!!m.tab,clears:Array.isArray(m.clears)?m.clears.map(String):[]}));
+ const ids=marks.map(m=>m.id);marks.forEach(m=>m.clears=m.clears.filter(k=>k!==m.id&&ids.includes(k)));
+ return{v:2,name:String(o.name||'רשימת ציוד למילואים'),marks,cats:o.cats.map(c=>({id:String(c.id||uid()),name:String(c.name||'קטגוריה'),open:c.open!==false,
+  items:(Array.isArray(c.items)?c.items:[]).map(i=>({id:String(i.id||uid()),name:String(i.name||''),qty:qn(i.qty),note:String(i.note||''),
+  m:(i.m&&typeof i.m==='object')?Object.fromEntries(Object.keys(i.m).filter(k=>i.m[k]&&ids.includes(k)).map(k=>[k,true])):{}}))}))};
+}
+function fromTpl(){
+ try{const j=JSON.parse($('tpl').textContent);if(j&&Array.isArray(j.cats))return norm(j)}catch(e){}
+ return norm({marks:DEFAULT_MARKS(),cats:TEMPLATE.map(([n,its])=>({name:n,items:its.map(([name,qty])=>({name,qty}))}))});
+}
+const empty=()=>norm({marks:DEFAULT_MARKS(),cats:[{name:'טקסטיל',items:[]}]});
+try{const t=localStorage.getItem(KEY);if(t)S=norm(JSON.parse(t))}catch(e){S=null}
+let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}},150)}
+function commit(){save();render()}
+const isDone=i=>S.marks.some(m=>m.done&&i.m[m.id]);
+const mById=id=>S.marks.find(m=>m.id===id);
+function toggle(it,m){if(it.m[m.id])delete it.m[m.id];else{it.m[m.id]=true;m.clears.forEach(k=>delete it.m[k])}}
+function vis(i){if(filter==='all')return true;if(filter==='todo')return!isDone(i);return!!i.m[filter.slice(2)]}
+const qtyTxt=q=>q?String(q):'כ.ש';
+
+function render(){
+ const has=!!S;
+ $('start').hidden=has;$('app').hidden=!has;$('progBox').hidden=!has;$('trackBox').hidden=!has;$('toolsBox').hidden=!has;$('listName').hidden=!has;$('startTitle').hidden=has;
+ if(!has)return;
+ if(document.activeElement!==$('listName'))$('listName').value=S.name;
+ if(filter.startsWith('m:')&&!mById(filter.slice(2)))filter='all';
+ const all=S.cats.flatMap(c=>c.items),n=all.filter(isDone).length,dl=S.marks.filter(m=>m.done).map(m=>m.label).join(' או ');
+ $('count').textContent=n+'/'+all.length;
+ $('countLbl').textContent=!dl?'אין סימון שנחשב כארוז, אפשר לבחור במסך הסימונים':all.length&&n===all.length?'הכל מוכן. יאללה, לצאת.':'פריטים מסומנים '+dl;
+ $('bar').style.width=(all.length?n/all.length*100:0)+'%';
+ const quickL=S.marks.filter(m=>m.quick).map(m=>m.label).join(' ו');
+ $('legendBody').innerHTML=S.marks.map(m=>`<div class="lg"><span class="lgs" style="--mc:${m.color}">${esc(m.sym)}</span><b>${esc(m.label)}</b><span>${esc(m.desc)}</span></div>`).join('')
+  +`<p class="lg2">${quickL?`ליד כל פריט יש כפתורים מהירים של ${esc(quickL)}. `:''}לחיצה על שם הפריט פותחת את כל הסימונים, הכמות וההערה. כ.ש זה כמה שיש.</p>`;
+ const tabs=S.marks.filter(m=>m.tab);
+ if(view!=='all'&&!tabs.some(m=>m.id===view))view='all';
+ $('tabs').hidden=!tabs.length;
+ $('tabs').innerHTML=[['all','כל הרשימה',all.length]].concat(tabs.map(m=>[m.id,'בא '+m.label,all.filter(i=>i.m[m.id]).length])).map(([k,l,c])=>`<button class="tab${view===k?' on':''}" data-v="${esc(k)}" aria-pressed="${view===k}">${esc(l)} <span>${c}</span></button>`).join('');
+ const tm=view==='all'?null:mById(view);
+ $('filters').hidden=!!tm;$('addCat').hidden=!!tm;$('tabHint').hidden=!tm;
+ if(tm){
+  $('tabHint').textContent=`כאן מופיע כל מה שמסומן ${tm.sym} ${tm.label}. מוסיפים לכאן פריטים בכפתור ${tm.sym} ליד כל פריט ברשימה המלאה.`;
+  $('cats').innerHTML=S.cats.filter(c=>c.items.some(i=>i.m[tm.id])).map(c=>catHTML(c,tm)).join('')||`<p class="emptyrow">עוד אין פריטים ברשימה הזאת.</p>`;
+  return;
+ }
+ const fs=[['all','הכל'],['todo','עוד לא מוכן']].concat(S.marks.map(m=>['m:'+m.id,m.sym+' '+m.label]));
+ $('filters').innerHTML=fs.map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-f="${esc(k)}">${esc(l)}</button>`).join('');
+ $('cats').innerHTML=S.cats.map(c=>catHTML(c)).join('');
+}
+function catHTML(c,tm){
+ const n=c.items.length,k=c.items.filter(isDone).length,its=tm?c.items.filter(i=>i.m[tm.id]):c.items.filter(vis);
+ if(tm)return `<section class="cat" data-c="${esc(c.id)}"><header class="cath"><h2 style="padding-inline-start:8px">${esc(c.name)}</h2><span class="cc">${its.length}</span></header><ul class="items">${its.map(itemHTML).join('')}</ul></section>`;
+ return `<section class="cat" data-c="${esc(c.id)}"><header class="cath">
+ <button class="tog" data-act="tog" aria-expanded="${c.open}" aria-label="פתח או סגור">${c.open?'▾':'◂'}</button>
+ <h2>${esc(c.name)}</h2><span class="cc${n&&k===n?' full':''}">${k}/${n}</span>
+ <button class="ic" data-act="cat" aria-label="אפשרויות קטגוריה">⋯</button></header>
+ ${c.open?`<ul class="items">${its.map(itemHTML).join('')||`<li class="emptyrow">${n?'אין פריטים בסינון הזה':'עוד אין פריטים, אפשר להוסיף למטה'}</li>`}</ul>
+ <form class="add"><input name="n" placeholder="פריט חדש" autocomplete="off" aria-label="שם פריט"><input name="q" type="number" min="0" value="1" inputmode="numeric" aria-label="כמות, 0 זה כמה שיש"><button>הוסף</button></form>`:''}</section>`;
+}
+function itemHTML(i){
+ const quick=S.marks.filter(m=>m.quick),other=S.marks.filter(m=>!m.quick&&i.m[m.id]);
+ return `<li class="it${isDone(i)?' done':''}" data-i="${esc(i.id)}"><div class="marks">${quick.map(m=>`<button class="mk${i.m[m.id]?' on':''}" style="--mc:${m.color}" data-act="mark" data-m="${esc(m.id)}" aria-pressed="${!!i.m[m.id]}" aria-label="${esc(m.label)}" title="${esc(m.label)}">${esc(m.sym)}</button>`).join('')}</div>
+ <button class="nm" data-act="edit"><span>${esc(i.name)}</span>${other.length?`<span class="bds">${other.map(m=>`<i class="bd" style="--mc:${m.color}">${esc(m.sym)} ${esc(m.label)}</i>`).join('')}</span>`:''}${i.note?`<small>${esc(i.note)}</small>`:''}</button>
+ <div class="qty"><button data-act="dec" aria-label="פחות">−</button><b${i.qty?'':' class="ks"'}>${qtyTxt(i.qty)}</b><button data-act="inc" aria-label="יותר">+</button></div></li>`;
+}
+
+function openSheet(t,html,mount){$('shT').textContent=t;$('shB').innerHTML=html;$('sheet').hidden=false;$('shB').parentElement.scrollTop=0;mount&&mount($('shB'));const f=$('shB').querySelector('[data-focus]');f&&f.focus()}
+function closeSheet(){$('sheet').hidden=true;$('shB').innerHTML='';render()}
+$('shX').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+let tt,undoFn;
+function toast(msg,undo){$('toastT').textContent=msg;undoFn=undo;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+$('toastU').onclick=()=>{$('toast').hidden=true;undoFn&&undoFn();undoFn=null};
+function confirmSheet(title,text,label,fn){openSheet(title,`<p class="hint">${esc(text)}</p><div class="row"><button class="danger" id="yes">${esc(label)}</button><button class="sec" id="no">ביטול</button></div>`,b=>{b.querySelector('#yes').onclick=()=>{fn();closeSheet()};b.querySelector('#no').onclick=closeSheet})}
+
+$('useTpl').onclick=()=>{S=fromTpl();filter='all';commit()};
+$('useEmpty').onclick=()=>{S=empty();filter='all';commit()};
+{const t=fromTpl(),n=t.cats.reduce((a,c)=>a+c.items.length,0);$('tplInfo').textContent=`${n} פריטים ב־${t.cats.length} קטגוריות, עורכים לפי הצורך`}
+$('usePick').onclick=()=>{
+ const t=fromTpl();
+ openSheet('בוחרים מה להכניס',`<p class="hint">מורידים את הסימון ממה שלא צריך. לחיצה על שם קטגוריה מסמנת או מורידה את כולה. אפשר להוסיף פריטים משלך אחר כך.</p>
+ ${t.cats.map((c,ci)=>`<div class="pk"><label class="rad pkh"><input type="checkbox" data-c="${ci}" checked><b>${esc(c.name)}</b></label>${c.items.map((i,ii)=>`<label class="rad pki"><input type="checkbox" data-c="${ci}" data-i="${ii}" checked>${esc(i.name)}<small>${qtyTxt(i.qty)}</small></label>`).join('')}</div>`).join('')}
+ <div class="row stick"><button class="pri" id="mk">יצירת הרשימה</button></div>`,b=>{
+  b.addEventListener('change',e=>{const x=e.target;if(x.dataset.c!==undefined&&x.dataset.i===undefined)b.querySelectorAll(`input[data-c="${x.dataset.c}"][data-i]`).forEach(y=>y.checked=x.checked)});
+  b.querySelector('#mk').onclick=()=>{
+   t.cats.forEach((c,ci)=>{c.items=c.items.filter((_,ii)=>b.querySelector(`input[data-c="${ci}"][data-i="${ii}"]`).checked)});
+   t.cats=t.cats.filter(c=>c.items.length);if(!t.cats.length)t.cats=[{id:uid(),name:'כללי',open:true,items:[]}];
+   S=t;filter='all';view='all';save();closeSheet()};
+ });
+};
+try{if(localStorage.getItem('miluim-legend')==='0')$('legend').open=false}catch(e){}
+$('legend').addEventListener('toggle',()=>{try{localStorage.setItem('miluim-legend',$('legend').open?'1':'0')}catch(e){}});
+let art=null;
+(async()=>{try{if(globalThis.claude&&claude.use)art=await claude.use('artifact')}catch(e){art=null}})();
+$('listName').addEventListener('input',e=>{S.name=e.target.value;save()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render();window.scrollTo({top:0})}});
+
+$('cats').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const c=S.cats.find(x=>x.id===b.closest('.cat').dataset.c);const li=b.closest('.it');const it=li&&c.items.find(x=>x.id===li.dataset.i);const a=b.dataset.act;
+ if(a==='tog'){c.open=!c.open;commit()}
+ else if(a==='mark'){toggle(it,mById(b.dataset.m));commit()}
+ else if(a==='inc'){it.qty++;commit()}
+ else if(a==='dec'){if(it.qty>0){it.qty--;commit()}}
+ else if(a==='edit')itemSheet(c,it);
+ else if(a==='cat')catSheet(c);
+});
+$('cats').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,c=S.cats.find(x=>x.id===f.closest('.cat').dataset.c);const n=f.n.value.trim();if(!n)return;
+ c.items.push({id:uid(),name:n,qty:qn(f.q.value),note:'',m:{}});commit();
+ const nf=document.querySelector(`.cat[data-c="${CSS.escape(c.id)}"] input[name=n]`);nf&&nf.focus();
+});
+
+function itemSheet(c,it){
+ let cur=c;
+ openSheet(it.name,`<div class="sub" style="margin-bottom:8px">סימונים</div><div class="mtg" id="mtg"></div>
+ <form id="ef" class="col"><label>שם<input name="n" value="${esc(it.name)}"></label>
+ <div class="row"><label style="flex:1">כמות<input name="q" type="number" min="1" inputmode="numeric" value="${it.qty||1}"${it.qty?'':' disabled'}></label>
+ <label class="rad" style="margin-top:22px"><input type="checkbox" name="ks"${it.qty?'':' checked'}> כמה שיש</label></div>
+ <label>הערה<input name="t" value="${esc(it.note)}" placeholder="לא חובה, למשל: בתיק הקטן"></label>
+ <label>קטגוריה<select name="c">${S.cats.map(x=>`<option value="${esc(x.id)}"${x===c?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ <div class="row"><button class="pri">סיום</button><button type="button" class="danger" id="del">מחיקת פריט</button></div></form>`,b=>{
+  const drawM=()=>{b.querySelector('#mtg').innerHTML=S.marks.map(m=>`<button type="button" class="mt${it.m[m.id]?' on':''}" style="--mc:${m.color}" data-m="${esc(m.id)}" aria-pressed="${!!it.m[m.id]}"><span class="ms">${esc(m.sym)}</span>${esc(m.label)}</button>`).join('')};
+  drawM();
+  b.querySelector('#mtg').onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;toggle(it,mById(t.dataset.m));save();drawM()};
+  const f=b.querySelector('#ef');
+  f.addEventListener('input',()=>{const n=f.n.value.trim();if(n){it.name=n;$('shT').textContent=n}f.q.disabled=f.ks.checked;it.qty=f.ks.checked?0:Math.max(1,parseInt(f.q.value)||1);it.note=f.t.value.trim();
+   const nc=S.cats.find(x=>x.id===f.c.value);if(nc&&nc!==cur){cur.items.splice(cur.items.indexOf(it),1);nc.items.push(it);cur=nc}save()});
+  f.onsubmit=e=>{e.preventDefault();closeSheet()};
+  b.querySelector('#del').onclick=()=>{const k=cur,i=k.items.indexOf(it);k.items.splice(i,1);save();closeSheet();toast('הפריט נמחק',()=>{k.items.splice(i,0,it);commit()})};
+ });
+}
+function catSheet(c){
+ const i=S.cats.indexOf(c);
+ openSheet('קטגוריה',`<form id="cf" class="col"><label>שם הקטגוריה<input name="n" value="${esc(c.name)}"></label>
+ <div class="row"><button class="pri">שמירה</button><button type="button" class="sec" id="up"${i===0?' disabled':''}>הזזה למעלה</button><button type="button" class="sec" id="dn"${i===S.cats.length-1?' disabled':''}>הזזה למטה</button></div>
+ <div class="row"><button type="button" class="danger" id="del">מחיקת הקטגוריה וכל ${c.items.length} הפריטים</button></div></form>`,b=>{
+  b.querySelector('#cf').onsubmit=e=>{e.preventDefault();const n=e.target.n.value.trim();if(n)c.name=n;save();closeSheet()};
+  const mv=d=>{S.cats.splice(i,1);S.cats.splice(i+d,0,c);save();closeSheet()};
+  b.querySelector('#up').onclick=()=>mv(-1);b.querySelector('#dn').onclick=()=>mv(1);
+  b.querySelector('#del').onclick=()=>{S.cats.splice(i,1);save();closeSheet();toast('הקטגוריה נמחקה',()=>{S.cats.splice(i,0,c);commit()})};
+ });
+}
+$('addCat').onclick=()=>openSheet('קטגוריה חדשה',`<form id="nf" class="col"><label>שם<input name="n" data-focus placeholder="למשל: שטח, מטבח, לילה"></label><div class="row"><button class="pri">הוספה</button></div></form>`,b=>{
+ b.querySelector('#nf').onsubmit=e=>{e.preventDefault();const n=e.target.n.value.trim();if(!n)return;S.cats.push({id:uid(),name:n,open:true,items:[]});save();closeSheet()};
+});
+
+$('btnMarks').onclick=()=>openSheet('סימונים',`<p class="hint">כל סימון אפשר לשנות: שם, סמל וצבע. סימון עם כפתור מהיר מופיע ליד כל פריט, והשאר נמצאים בלחיצה על שם הפריט. סימון שנחשב כמוכן מקדם את המונה למעלה.</p>
+ <div id="ml"></div><div class="row"><button type="button" class="sec" id="addm">+ סימון חדש</button><button type="button" class="pri" id="okm">סיום</button></div>`,b=>{
+ const draw=()=>{b.querySelector('#ml').innerHTML=S.marks.map((m,k)=>`<div class="mrow" data-k="${k}">
+  <input class="ml" value="${esc(m.label)}" aria-label="שם הסימון" data-f="label">
+  <input class="ml" value="${esc(m.desc)}" placeholder="הסבר קצר למקרא" aria-label="הסבר למקרא" data-f="desc">
+  <div class="opts">${SYMS.map(s=>`<button type="button" class="so${m.sym===s?' on':''}" data-f="sym" data-v="${esc(s)}" style="--mc:${m.color}" aria-label="סמל ${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <div class="opts">${COLORS.map(cl=>`<button type="button" class="co${m.color===cl?' on':''}" data-f="color" data-v="${cl}" style="background:${cl}" aria-label="צבע"></button>`).join('')}</div>
+  <label class="rad"><input type="checkbox" data-f="quick"${m.quick?' checked':''}> כפתור מהיר ליד כל פריט</label>
+  <label class="rad"><input type="checkbox" data-f="done"${m.done?' checked':''}> נחשב כמוכן במונה</label>
+  <label class="rad"><input type="checkbox" data-f="tab"${m.tab?' checked':''}> לשונית נפרדת עם כל מה שמסומן בו</label>
+  ${S.marks.length>1?`<div class="sub">כשמסמנים אותו, הוא מוריד את:</div><div class="opts">${S.marks.filter(x=>x!==m).map(x=>`<button type="button" class="cl${m.clears.includes(x.id)?' on':''}" data-f="clr" data-v="${esc(x.id)}" style="--mc:${x.color}" aria-pressed="${m.clears.includes(x.id)}">${esc(x.sym)} ${esc(x.label)}</button>`).join('')}</div>
+  <div class="row"><button type="button" class="danger sm" data-f="del">מחיקת הסימון</button></div>`:''}</div>`).join('')};
+ draw();
+ b.addEventListener('input',e=>{const r=e.target.closest('.mrow'),f=e.target.dataset.f;if(r&&(f==='label'||f==='desc')){S.marks[r.dataset.k][f]=e.target.value;save()}});
+ b.addEventListener('click',e=>{
+  const t=e.target.closest('[data-f]');if(!t||t.dataset.f==='label'||t.dataset.f==='desc')return;const r=t.closest('.mrow');if(!r)return;
+  const k=+r.dataset.k,m=S.marks[k],f=t.dataset.f;
+  if(f==='sym'||f==='color')m[f]=t.dataset.v;
+  else if(f==='quick'||f==='done'||f==='tab')m[f]=t.checked;
+  else if(f==='clr'){const v=t.dataset.v;m.clears=m.clears.includes(v)?m.clears.filter(x=>x!==v):m.clears.concat(v)}
+  else if(f==='del'){const had=S.cats.flatMap(c=>c.items.filter(i=>i.m[m.id])),refs=S.marks.filter(x=>x.clears.includes(m.id));
+   S.marks.splice(k,1);had.forEach(i=>delete i.m[m.id]);refs.forEach(x=>x.clears=x.clears.filter(y=>y!==m.id));draw();save();
+   toast('הסימון נמחק',()=>{S.marks.splice(k,0,m);had.forEach(i=>i.m[m.id]=true);refs.forEach(x=>x.clears.push(m.id));commit()});return}
+  draw();save();
+ });
+ b.querySelector('#addm').onclick=()=>{const n=S.marks.length;S.marks.push({id:uid(),label:'סימון חדש',sym:SYMS[n%SYMS.length],color:COLORS[n%COLORS.length],done:false,quick:false,clears:[]});draw();save()};
+ b.querySelector('#okm').onclick=closeSheet;
+});
+
+const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(x=>s+=String.fromCharCode(x));return 'MIL1:'+btoa(s)};
+const dec=t=>{const s=atob(t.trim().replace(/^MIL1:/,''));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))};
+function copyFrom(ta,btn){ta.select();const ok=()=>{btn.textContent='הועתק'};const fb=()=>{try{document.execCommand('copy');ok()}catch(e){}};try{navigator.clipboard.writeText(ta.value).then(ok,fb)}catch(e){fb()}}
+function asText(){return S.name+'\n'+S.cats.map(c=>'\n*'+c.name+'*\n'+c.items.map(i=>(isDone(i)?'✓ ':'▢ ')+i.name+(i.qty!==1?' ×'+qtyTxt(i.qty):'')+(i.note?' - '+i.note:'')).join('\n')).join('\n')}
+function pubSheet(){
+ openSheet('הרשימה שלי לחברים',`<p class="hint">הרשימה שלך תהפוך לרשימה המוכנה שכל מי שנכנס לקישור מקבל: הקטגוריות, הפריטים, הכמויות, ההערות וההגדרות של הסימונים. מה שסימנת על הפריטים לא עובר, וכל אחד מתחיל נקי, חוץ מסימונים שתבחר להשאיר כהמלצה:</p>
+ <div class="col" style="margin-bottom:14px">${S.marks.map(m=>`<label class="rad" style="font-weight:400"><input type="checkbox" data-k="${esc(m.id)}"><span class="lgs" style="--mc:${m.color};width:24px;height:24px">${esc(m.sym)}</span>${esc(m.label)}</label>`).join('')}</div>
+ <div class="row"><button class="pri" id="go">פרסום לכולם</button></div><p class="hint" id="pm" style="margin-top:10px"></p>`,b=>{
+  const pm=b.querySelector('#pm');
+  b.querySelector('#go').onclick=async e=>{
+   e.currentTarget.disabled=true;pm.textContent='מפרסם…';
+   try{
+    const keep=[...b.querySelectorAll('input[data-k]:checked')].map(x=>x.dataset.k);
+    const r=await fetch('index.html',{cache:'no-store'});if(!r.ok)throw new Error('fetch');
+    const src=await r.text();if(!src.includes('id="tpl"'))throw new Error('fetch');
+    const t=JSON.parse(JSON.stringify(S));t.cats.forEach(c=>{c.open=true;c.items.forEach(i=>{i.m=Object.fromEntries(Object.keys(i.m).filter(k=>keep.includes(k)).map(k=>[k,true]))})});
+    const json=JSON.stringify(t).replace(/</g,'\\u003c');
+    await art.publish(src.replace(/(<script type="application\/json" id="tpl">)[\s\S]*?(<\/script>)/,(_,a,z)=>a+json+z));
+    pm.textContent='פורסם. מעכשיו מי שנכנס לקישור מקבל את הרשימה הזאת.';
+   }catch(err){
+    const c=String(err&&(err.code||err.message)||'');e.currentTarget&&(e.currentTarget.disabled=false);b.querySelector('#go').disabled=false;
+    pm.textContent=/not_(granted|writer)/.test(c)?'רק בעל האתר יכול לפרסם את הרשימה המוכנה.':/conflict/.test(c)?'האתר התעדכן בדיוק עכשיו. נסה שוב.':'הפרסום לא הצליח. אפשר במקום זה לשלוח לClaude את קוד הייצוא.';
+   }
+  };
+ });
+}
+$('btnMore').onclick=()=>openSheet('עוד',`<div class="menu">
+ ${art?'<button id="mPub">הרשימה שלי תהיה הרשימה המוכנה לחברים</button>':''}
+ <button id="mText">העתקה כטקסט, לוואטסאפ</button>
+ <button id="mExp">ייצוא וייבוא בין מכשירים</button>
+ <button id="mClear">ניקוי כל הסימונים, לפני מילואים הבאים</button>
+ <button id="mReset">התחלה מחדש</button></div>`,b=>{
+ const mp=b.querySelector('#mPub');if(mp)mp.onclick=pubSheet;
+ b.querySelector('#mText').onclick=()=>openSheet('הרשימה כטקסט',`<textarea id="ta" readonly style="direction:rtl;font-size:15px;height:260px"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="cp">העתקה</button></div>`,bb=>{const ta=bb.querySelector('#ta');ta.value=asText();bb.querySelector('#cp').onclick=e=>copyFrom(ta,e.currentTarget)});
+ b.querySelector('#mExp').onclick=()=>openSheet('ייצוא וייבוא',`<p class="hint">מעתיקים את הקוד ושולחים לעצמך. במכשיר השני מדביקים אותו בתיבה למטה.</p>
+  <textarea id="ex" readonly></textarea><div class="row" style="margin:8px 0 18px"><button class="pri" id="cp">העתקת הקוד</button></div>
+  <textarea id="im" placeholder="מדביקים כאן קוד שמתחיל ב MIL1"></textarea><div class="row" style="margin-top:8px"><button class="sec" id="ld">טעינת הקוד במקום הרשימה הנוכחית</button></div><p class="hint" id="err"></p>`,bb=>{
+  const ex=bb.querySelector('#ex');ex.value=enc(S);bb.querySelector('#cp').onclick=e=>copyFrom(ex,e.currentTarget);
+  bb.querySelector('#ld').onclick=()=>{try{const old=S;S=norm(dec(bb.querySelector('#im').value));filter='all';save();closeSheet();toast('הרשימה נטענה',()=>{S=old;commit()})}catch(e){bb.querySelector('#err').textContent='הקוד לא תקין. כדאי לבדוק שהועתק במלואו.'}};
+ });
+ b.querySelector('#mClear').onclick=()=>confirmSheet('ניקוי סימונים','כל הסימונים בכל הפריטים יימחקו. הפריטים והכמויות נשארים.','ניקוי',()=>{const old=JSON.stringify(S);S.cats.forEach(c=>c.items.forEach(i=>i.m={}));save();toast('הסימונים נוקו',()=>{S=norm(JSON.parse(old));commit()})});
+ b.querySelector('#mReset').onclick=()=>confirmSheet('התחלה מחדש','הרשימה הנוכחית תימחק ותחזור למסך הבחירה, עם הרשימה המוכנה המעודכנת.','מחיקה והתחלה מחדש',()=>{const old=S;S=null;save();toast('הרשימה נמחקה',()=>{S=old;commit()})});
+});
+
+render();
+}
+</script>
+</body>
+</html>
